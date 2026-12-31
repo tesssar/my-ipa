@@ -6,6 +6,11 @@ on:
     # GitHub Actions 的 cron 只接受 UTC 表达式，这里已换算：04:00 UTC = 12:00 UTC+8。
     - cron: "0 4 * * *"
   workflow_dispatch:
+    inputs:
+      download_proxy:
+        description: "Prefix for every IPA downloadURL (e.g. https://gh.monlor.com/). Tested: gh.monlor.com, gh-proxy.com, ghproxy.net, gh-proxy.org. Leave empty to use download_proxy from config.json"
+        required: false
+        default: ""
 
 permissions:
   contents: write # checkout + keepalive 提交需要
@@ -46,6 +51,7 @@ jobs:
       - name: Build source.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOWNLOAD_PROXY: ${{ inputs.download_proxy }}
         run: python3 scripts/build_source.py
 
       - name: Configure Pages

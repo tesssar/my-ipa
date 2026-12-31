@@ -56,6 +56,12 @@ DEFAULTS = {
     "exclude_ipa_keywords": ["debug", "simulator", "dsym", "symbols"],
     "max_description_chars": 1200,
     "max_ipa_bytes": 600 * 1024 * 1024,
+    # Optional prefix prepended to every IPA downloadURL, e.g.
+    # "https://gh.monlor.com/" turns
+    # https://github.com/o/r/releases/download/t/a.ipa into
+    # https://gh.monlor.com/https://github.com/o/r/releases/download/t/a.ipa
+    # Tested mirrors: gh.monlor.com, gh-proxy.com, ghproxy.net, gh-proxy.org
+    "download_proxy": "",
 }
 
 TINTS = [
@@ -447,11 +453,16 @@ def build_app(repo: dict, release: dict, asset: dict, meta: dict | None, icon_fi
         body = body[:limit].rstrip() + "\n…"
     description = body or f"来自 {full_name} 的 GitHub Release：{release.get('name') or tag}"
 
+    download_url = asset["browser_download_url"]
+    proxy = cfg.get("_proxy") or ""
+    if proxy:
+        download_url = proxy + download_url
+
     version_entry = {
         "version": version,
         "date": date_iso,
         "localizedDescription": (release.get("name") or f"{name} {tag}").strip()[:200],
-        "downloadURL": asset["browser_download_url"],
+        "downloadURL": download_url,
         "size": int(asset.get("size") or 0),
     }
     if build:
@@ -486,6 +497,16 @@ def load_config() -> dict:
         if isinstance(user_cfg, dict):
             cfg.update({k: v for k, v in user_cfg.items() if not k.startswith("_")})
     return cfg
+
+
+def normalize_proxy(raw) -> str:
+    """Return a usable downloadURL prefix (always ending with '/') or ''."""
+    value = str(raw or "").strip()
+    if not value:
+        return ""
+    if not re.match(r"^https?://\S+$", value):
+        return ""
+    return value.rstrip("/") + "/"
 
 
 def write_index(apps, base: str, deep_link: str, cfg: dict, now_cn: datetime) -> None:
@@ -541,6 +562,18 @@ li{{margin-bottom:10px}}
 
 def main() -> int:
     cfg = load_config()
+    env_proxy = (os.environ.get("DOWNLOAD_PROXY") or "").strip()
+    if env_proxy:
+        # A non-empty DOWNLOAD_PROXY (workflow_dispatch input) overrides config.json for this run.
+        cfg["download_proxy"] = env_proxy
+    raw_proxy = str(cfg.get("download_proxy") or "").strip()
+    cfg["_proxy"] = normalize_proxy(raw_proxy)
+    if cfg["_proxy"]:
+        log(f"IPA downloadURL prefix: {cfg['_proxy']}")
+    elif raw_proxy:
+        log(f"ignoring invalid download_proxy {raw_proxy!r} (must start with http:// or https://)")
+    else:
+        log("IPA downloadURL: direct GitHub links (no proxy)")
     base = cfg["site_base_url"].rstrip("/") + "/"
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     (DIST_DIR / "icons").mkdir(parents=True, exist_ok=True)

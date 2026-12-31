@@ -40,8 +40,20 @@ Turns the iOS projects you **starred** on GitHub that ship IPA releases into a s
 | `extra_repos` | Repos to include even if not starred |
 | `exclude_ipa_keywords` | Filename keywords that disqualify an IPA asset |
 | `max_description_chars` / `max_ipa_bytes` | Release-note truncation length / cap for the full-download fallback |
+| `download_proxy` | Optional prefix prepended to every IPA `downloadURL`, e.g. `"https://gh.monlor.com/"`; empty = direct GitHub links |
 
 After editing, run the workflow manually once (editing `config.json` does not trigger it).
+
+## Downloading via gh-proxy
+
+If GitHub release downloads are slow or blocked on your phone, route the IPA links through a GitHub proxy. The proxy is baked into `downloadURL` when the source is built — LiveContainer itself needs no extra setting, just refresh the source after rebuilding.
+
+- **Permanent**: set `"download_proxy": "https://gh.monlor.com/"` in `config.json`, then run the workflow manually once.
+- **One-off / try another proxy**: Actions → "Update LiveContainer source" → **Run workflow** → fill the `download_proxy` input (overrides `config.json` for that run only; leave empty to use `config.json`).
+
+A URL prefix turns `https://github.com/o/r/releases/download/t/a.ipa` into `<prefix>https://github.com/o/r/releases/download/t/a.ipa`.
+
+Tested working (2026-12-31): `https://gh.monlor.com/`, `https://gh-proxy.com/`, `https://ghproxy.net/`, `https://gh-proxy.org/`. Mirrors come and go — if a download fails in LiveContainer, try another prefix or empty it.
 
 ## Schedule & keep-alive
 

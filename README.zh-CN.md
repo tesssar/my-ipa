@@ -40,8 +40,20 @@
 | `extra_repos` | star 之外额外收录的仓库 |
 | `exclude_ipa_keywords` | 排除的 IPA 文件名关键字 |
 | `max_description_chars` / `max_ipa_bytes` | 说明截断长度 / 回退整包下载的上限 |
+| `download_proxy` | 可选，拼在每个 IPA `downloadURL` 前面的前缀，如 `"https://gh.monlor.com/"`；留空则直连 GitHub |
 
 改完 `config.json` 后在 Actions 页手动跑一次即可生效（改配置不会自动触发）。
+
+## 通过 gh-proxy 加速下载
+
+手机上直连 GitHub release 下载慢或被墙时，可以把 IPA 链接改走 GitHub 代理。代理前缀是在构建源时写进 `downloadURL` 的，LiveContainer 端不需要任何额外设置，重建后刷新源即可。
+
+- **长期生效**：把 `config.json` 的 `"download_proxy"` 改成 `"https://gh.monlor.com/"`，再到 Actions 页手动跑一次。
+- **临时试别的代理**：Actions → “Update LiveContainer source” → **Run workflow** → 在 `download_proxy` 输入框里填前缀（只覆盖本次运行，留空则用 `config.json` 里的值）。
+
+前缀会把 `https://github.com/o/r/releases/download/t/a.ipa` 变成 `<前缀>https://github.com/o/r/releases/download/t/a.ipa`。
+
+2026-12-31 实测可用：`https://gh.monlor.com/`、`https://gh-proxy.com/`、`https://ghproxy.net/`、`https://gh-proxy.org/`。镜像站时好时坏，LiveContainer 里下载失败就换一个前缀或清空。
 
 ## 定时与保活
 

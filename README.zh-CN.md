@@ -48,7 +48,7 @@
 
 手机上直连 GitHub release 下载慢或被墙时，可以把 IPA 链接改走 GitHub 代理。代理前缀是在构建源时写进 `downloadURL` 的，LiveContainer 端不需要任何额外设置，重建后刷新源即可。
 
-- **长期生效**：把 `config.json` 的 `"download_proxy"` 改成 `"https://gh.monlor.com/"`，再到 Actions 页手动跑一次。
+- **长期生效**：把 [`config.json` 第 15 行](https://github.com/tesssar/my-ipa/blob/main/config.json#L15) 的 `"download_proxy"` 改成 `"https://gh.monlor.com/"`，再到 Actions 页手动跑一次。
 - **临时试别的代理**：Actions → “Update LiveContainer source” → **Run workflow** → 在 `download_proxy` 输入框里填前缀（只覆盖本次运行，留空则用 `config.json` 里的值）。
 
 前缀会把 `https://github.com/o/r/releases/download/t/a.ipa` 变成 `<前缀>https://github.com/o/r/releases/download/t/a.ipa`。

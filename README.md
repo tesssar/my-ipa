@@ -48,7 +48,7 @@ After editing, run the workflow manually once (editing `config.json` does not tr
 
 If GitHub release downloads are slow or blocked on your phone, route the IPA links through a GitHub proxy. The proxy is baked into `downloadURL` when the source is built — LiveContainer itself needs no extra setting, just refresh the source after rebuilding.
 
-- **Permanent**: set `"download_proxy": "https://gh.monlor.com/"` in `config.json`, then run the workflow manually once.
+- **Permanent**: set `"download_proxy"` to `"https://gh.monlor.com/"` on [line 15 of `config.json`](https://github.com/tesssar/my-ipa/blob/main/config.json#L15), then run the workflow manually once.
 - **One-off / try another proxy**: Actions → "Update LiveContainer source" → **Run workflow** → fill the `download_proxy` input (overrides `config.json` for that run only; leave empty to use `config.json`).
 
 A URL prefix turns `https://github.com/o/r/releases/download/t/a.ipa` into `<prefix>https://github.com/o/r/releases/download/t/a.ipa`.

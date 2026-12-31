@@ -12,5 +12,5 @@
   "exclude_ipa_keywords": ["debug", "simulator", "dsym", "symbols"],
   "max_description_chars": 1200,
   "max_ipa_bytes": 629145600,
-  "download_proxy": ""
+  "download_proxy": "https://gh.monlor.com/"
 }

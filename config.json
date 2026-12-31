@@ -1,0 +1,15 @@
+{
+  "github_user": "tesssar",
+  "source_name": "tesssar 的 Star IPA",
+  "source_identifier": "io.github.tesssar.star-ipa-source",
+  "site_base_url": "https://tesssar.github.io/my-ipa/",
+  "repo_url": "https://github.com/tesssar/my-ipa",
+  "include_prereleases": true,
+  "releases_per_page": 30,
+  "max_release_pages": 1,
+  "exclude_repos": [],
+  "extra_repos": [],
+  "exclude_ipa_keywords": ["debug", "simulator", "dsym", "symbols"],
+  "max_description_chars": 1200,
+  "max_ipa_bytes": 629145600
+}

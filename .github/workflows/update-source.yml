@@ -2,12 +2,13 @@ name: Update LiveContainer source
 
 on:
   schedule:
-    # 20:17 UTC = 次日 04:17 北京时间
-    - cron: "17 20 * * *"
+    # 每天北京时间 12:00（UTC+8）。
+    # GitHub Actions 的 cron 只接受 UTC 表达式，这里已换算：04:00 UTC = 12:00 UTC+8。
+    - cron: "0 4 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # checkout + keepalive 提交需要
   pages: write
   id-token: write
 
@@ -27,6 +28,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Keep scheduled workflow alive
+        # GitHub 在仓库 60 天没有任何活动时会自动停用定时任务；
+        # keepalive.json 超过 30 天没更新就提交一次并 push，制造仓库活动。
+        continue-on-error: true
+        run: python3 scripts/keepalive.py
 
       - name: Restore IPA metadata cache
         uses: actions/cache@v4
